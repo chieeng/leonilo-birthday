@@ -22,18 +22,28 @@ function getReplyId(name) {
   return replyIds[key];
 }
 
-/** Adds the guest to the Google Sheet. Throws if the reply was not saved. */
-export async function saveReply({ name, people }) {
+const isSummary = value => Number.isFinite(value?.people) && Array.isArray(value?.places);
+
+/** The total and the places only: { people: 12, places: ['Davao', 'Bogo'] } */
+export async function getGuestSummary() {
+  const summary = await (await fetch(config.guestListUrl)).json();
+  if (!isSummary(summary)) throw new Error('no summary');
+  return summary;
+}
+
+/** Adds the guest to the Google Sheet and returns the new totals. Throws if the reply was not saved. */
+export async function saveReply({ name, people, place }) {
   const stop = new AbortController();
   const timer = setTimeout(() => stop.abort(), 20000);
   try {
     const response = await fetch(config.guestListUrl, {
       method: 'POST',
-      body: new URLSearchParams({ id: getReplyId(name), name, people }),
+      body: new URLSearchParams({ id: getReplyId(name), name, people, place }),
       signal: stop.signal
     });
     const result = await response.json();
     if (!result.ok) throw new Error('not saved');
+    return isSummary(result) ? result : null;
   } finally {
     clearTimeout(timer);
   }

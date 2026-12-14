@@ -23,6 +23,14 @@ export const config = {
   builderLink: 'https://github.com/chieeng'
 };
 
+export const venue = {
+  address: '', // the full address, shown on the page. While blank, only the town is shown.
+  landmark: '', // e.g. 'Beside the chapel, red gate'
+  latitude: 10.0584,
+  longitude: 123.43518,
+  googleMapsLink: '' // optional. While blank, directions go to the point above.
+};
+
 export const PARTY_START = '2026-12-25T14:00:00+08:00';
 export const PARTY_DAY_END = '2026-12-26T00:00:00+08:00';
 export const MAX_VIDEO_MB = 100; // limit on Cloudinary's free plan

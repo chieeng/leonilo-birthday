@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import TearTicket from './react-bits/TearTicket.jsx';
+import GuestCount from './GuestCount.jsx';
 import { config } from '../config.js';
 import { copyText } from '../lib/copy.js';
+import { PLACES } from '../lib/places.js';
 import { repliesAreSaved, saveReply } from '../lib/rsvp.js';
 import { throwPetals } from '../lib/confetti.js';
 
@@ -14,6 +16,8 @@ const narrow = matchMedia('(max-width: 700px)');
 export default function Ticket() {
   const [name, setName] = useState('');
   const [people, setPeople] = useState('1');
+  const [place, setPlace] = useState('');
+  const [latest, setLatest] = useState(null);
   const [torn, setTorn] = useState(false);
   const [copied, setCopied] = useState(null);
   const [saving, setSaving] = useState('no'); // no, now, done, failed
@@ -49,7 +53,8 @@ export default function Ticket() {
     setSaving('now');
     setCopied(null);
     try {
-      await saveReply({ name: name.trim(), people });
+      const totals = await saveReply({ name: name.trim(), people, place });
+      if (totals) setLatest(totals);
       setSaving('done');
     } catch {
       setSaving('failed');
@@ -65,7 +70,7 @@ export default function Ticket() {
   const tornByHand = () => {
     tear();
     if (!name.trim()) nameField.current?.focus({ preventScroll: true });
-    else if (saves && form.current?.checkValidity()) save();
+    else if (saves && form.current?.reportValidity()) save();
   };
 
   const reply = event => {
@@ -134,9 +139,23 @@ export default function Ticket() {
             <input id="guest-count" type="number" inputMode="numeric" min="1" max="30" value={people} onChange={e => edit(() => setPeople(e.target.value))} disabled={saving === 'now'} required />
           </div>
         </div>
+        {saves && (
+          <div className="from">
+            <label htmlFor="guest-place">Where are you coming from?</label>
+            <select id="guest-place" value={place} onChange={e => edit(() => setPlace(e.target.value))} disabled={saving === 'now'} required>
+              <option value="" disabled>Choose a place</option>
+              {Object.entries(PLACES).map(([area, names]) => (
+                <optgroup key={area} label={area}>
+                  {names.map(item => <option key={item}>{item}</option>)}
+                </optgroup>
+              ))}
+              <option value="Somewhere else">Somewhere else</option>
+            </select>
+          </div>
+        )}
         {saving !== 'done' && <button className="button" type="submit" aria-disabled={saving === 'now'}>{buttonText()}</button>}
         <div className="note" aria-live="polite">
-          {saves && saving === 'no' && torn && <p>{name.trim() ? 'Save your reply, so we know to expect you.' : 'Add your name, so we know who to expect.'}</p>}
+          {saves && saving === 'no' && torn && <p>{name.trim() && place ? 'Save your reply, so we know to expect you.' : 'Fill in your details and save, so we know to expect you.'}</p>}
           {saving === 'done' && (
             <div className="saved">
               <strong>You're on the list, {name.trim()}!</strong>
@@ -153,8 +172,8 @@ export default function Ticket() {
           {copied === true && <p>Your reply is copied. Paste it {pasteWhere}.</p>}
           {copied === false && <p>Copy this and paste it {pasteWhere}: “{message}”</p>}
         </div>
-        <p className="small">Need the address? Message us and we'll send it to you.</p>
       </form>
+      <GuestCount latest={latest} />
     </section>
   );
 }

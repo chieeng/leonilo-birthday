@@ -33,7 +33,7 @@ h3 { font-size: 1.5rem; }
 .button-red { background: var(--crimson); color: #fff; }
 .button-red:hover { background: var(--drape); }
 label { display: block; font-weight: 600; }
-input:not([type='file']) { width: 100%; min-height: 3.1rem; margin-top: .35rem; padding: .6rem .85rem; border: 1.5px solid #6b8089; border-radius: 10px; background: #fff; color: var(--ink); font: inherit; }
+input:not([type='file']), select { width: 100%; min-height: 3.1rem; margin-top: .35rem; padding: .6rem .85rem; border: 1.5px solid #6b8089; border-radius: 10px; background: #fff; color: var(--ink); font: inherit; }
 ::placeholder { color: #5d6f76; opacity: 1; }
 .small { font-size: .9375rem; }
 
@@ -84,6 +84,11 @@ h1 { margin: .1em 0 .18em; font-size: clamp(4rem, 14.2vw, 15rem); line-height: .
 .coming-form > p { margin-top: 1rem; font-size: 1.15rem; }
 .coming-form .small { font-size: 1rem; }
 .fields { display: grid; grid-template-columns: 1.7fr 1fr; align-items: end; gap: 1rem; margin-top: 1.6rem; }
+.from { margin-top: 1rem; }
+.guests { grid-column: 1 / -1; text-align: center; }
+.guests-count { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 .35em; font: 400 clamp(2.2rem, 6vw, 5rem)/1.1 var(--display); }
+.guests-count .counter { font-size: 1.7em !important; color: var(--gold); }
+.guests-places { max-width: 46ch; margin: 1rem auto 0; font-size: clamp(1.15rem, 1.8vw, 1.5rem); font-weight: 550; text-wrap: balance; }
 .coming-form .button { width: 100%; margin-top: 1.25rem; background: var(--ivory); color: var(--drape); }
 .coming-form .button:hover { background: #fff; }
 .note { font-weight: 600; }
@@ -92,6 +97,25 @@ h1 { margin: .1em 0 .18em; font-size: clamp(4rem, 14.2vw, 15rem); line-height: .
 .saved { margin-top: 1.5rem; }
 .saved strong { font: 400 clamp(1.6rem, 2.6vw, 2.2rem)/1.1 var(--display); color: var(--gold); overflow-wrap: anywhere; }
 .saved p { margin-top: .5rem; font-weight: 500; }
+
+/* Map: flies from the whole country down to the party */
+.location { padding-top: clamp(4rem, 9vw, 8rem); background: var(--ivory); color: var(--drape); }
+.location h2 { padding: 0 var(--gutter); text-align: center; }
+.location-map { height: min(78vh, 48rem); margin-top: clamp(2rem, 4vw, 3.5rem); background: #2b6479; }
+.map { position: relative; height: 100%; overflow: hidden; }
+.map .map-canvas { position: absolute; inset: 0; font: 500 .875rem/1.4 var(--body); }
+.map::after { content: ''; position: absolute; inset: 0 0 auto; height: clamp(9rem, 24vw, 17rem); background: linear-gradient(#17404ff2, #17404fb3 45%, #17404f00); pointer-events: none; }
+.map-stop { position: absolute; z-index: 1; top: clamp(1.2rem, 4vw, 2.5rem); left: 0; right: 0; padding: 0 1rem; color: var(--ivory); font: 400 clamp(2.8rem, 9vw, 7.5rem)/1 var(--display); text-align: center; text-shadow: 0 3px 22px #2a040bcc, 0 1px 3px #2a040b99; pointer-events: none; animation: stop-in .55s cubic-bezier(.2, 1.2, .4, 1); }
+@keyframes stop-in { from { opacity: 0; transform: translateY(.35em) scale(.94); } }
+.map-again { position: absolute; left: 50%; bottom: 4.5rem; translate: -50% 0; background: var(--ivory); color: var(--drape); box-shadow: 0 6px 20px #2a040b59; }
+.map-failed { position: absolute; inset: 0; display: grid; place-items: center; padding: 2rem; background: var(--sea); color: #fff; text-align: center; }
+.map-pin { pointer-events: none; }
+.map-pin span { display: block; width: 92px; height: 92px; border: 5px solid var(--crimson); border-radius: 50% 50% 50% 0; background: var(--crimson); box-shadow: 0 10px 22px #2a040b80; transform: rotate(-45deg); margin-bottom: 19px; animation: pin-drop .8s cubic-bezier(.3, 1.5, .5, 1); transform-origin: 0 100%; }
+.map-pin img { width: 100%; height: 100%; border: 3px solid var(--ivory); border-radius: 50%; transform: rotate(45deg); }
+@keyframes pin-drop { from { opacity: 0; translate: 0 -180px; } }
+.location-text { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem 3rem; padding: clamp(2rem, 5vw, 4rem) var(--gutter) clamp(3.5rem, 8vw, 6rem); }
+address { max-width: 24ch; font: 400 clamp(1.6rem, 3.2vw, 2.6rem)/1.15 var(--display); text-wrap: balance; }
+.location-text p { margin-top: .6rem; color: var(--ink); font-size: 1.125rem; }
 
 /* 4. Photos */
 .gallery { padding-top: clamp(4rem, 9vw, 8rem); background: var(--sea); color: #fff; text-align: center; }
@@ -173,5 +197,5 @@ progress { width: 100%; height: .8rem; accent-color: var(--crimson); }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .word span { animation: none; }
+  .word span, .map-stop, .map-pin span { animation: none; }
 }

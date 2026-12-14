@@ -22,7 +22,9 @@ Everything is in `src/config.js`: start time, age, video deadline, footer credit
 4. Set **Execute as** to **Me** and **Who has access** to **Anyone**, then deploy. Google will ask you to allow the script to use your sheets.
 5. Copy the **Web app URL**, which ends in `/exec`, into `guestListUrl` in `src/config.js`.
 
-Replies appear in a tab called "Guests". The website can add replies but can't read the list. Keep the sheet itself private, or share it only with family.
+Replies appear in a tab called "Guests". The website can add replies and read the total and the places, but never the names.
+
+After changing the script, choose **Deploy > Manage deployments**, edit the deployment and pick **New version**, so the address stays the same. Keep the sheet itself private, or share it only with family.
 
 ## Turn on video uploads
 

@@ -4,10 +4,17 @@
 const SHEET_NAME = 'Guests';
 const MAX_ROWS = 1000; // stops a prankster from filling the sheet
 
+// Anyone can read the total and the places, but never the names.
+function doGet() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+  return answer(true, summary(sheet));
+}
+
 function doPost(e) {
   const input = (e && e.parameter) || {};
   const id = String(input.id || '').replace(/[^a-zA-Z0-9-]/g, '').slice(0, 40);
   const name = clean(input.name, 40);
+  const place = clean(input.place, 40);
   const people = Math.floor(Number(input.people));
   if (!id || !name || !(people >= 1 && people <= 30)) return answer(false);
 
@@ -22,12 +29,28 @@ function doPost(e) {
     if (found < 0 && ids.length >= MAX_ROWS) return answer(false);
     // A guest who replies again from the same phone, with the same name, updates their own row.
     const row = found < 0 ? last + 1 : found + 2;
-    sheet.getRange(row, 1, 1, 4).setValues([[name, people, new Date(), id]]);
+    sheet.getRange(1, 5).setValue('From').setFontWeight('bold');
+    sheet.getRange(row, 1, 1, 5).setValues([[name, people, new Date(), id, place]]);
     SpreadsheetApp.flush();
-    return answer(true);
+    return answer(true, summary(sheet));
   } finally {
     lock.releaseLock();
   }
+}
+
+function summary(sheet) {
+  const last = sheet ? sheet.getLastRow() : 0;
+  const rows = last > 1 ? sheet.getRange(2, 1, last - 1, 5).getValues() : [];
+  const guests = rows.filter(row => row[0] && Number(row[1]) > 0);
+  // Places with the most people come first.
+  const totals = {};
+  guests.forEach(row => {
+    if (row[4]) totals[row[4]] = (totals[row[4]] || 0) + Number(row[1]);
+  });
+  return {
+    people: guests.reduce((sum, row) => sum + Number(row[1]), 0),
+    places: Object.keys(totals).sort((a, b) => totals[b] - totals[a])
+  };
 }
 
 function guestSheet() {
@@ -36,7 +59,7 @@ function guestSheet() {
   if (!sheet) {
     sheet = book.insertSheet(SHEET_NAME, 0);
     sheet.getRange(1, 1, 1, 4).setValues([['Name', 'People', 'Replied', 'Reply ID']]).setFontWeight('bold');
-    sheet.getRange(1, 6, 1, 2).setValues([['Total people', '=SUM(B2:B)']]).setFontWeight('bold');
+    sheet.getRange(1, 7, 1, 2).setValues([['Total people', '=SUM(B2:B)']]).setFontWeight('bold');
     sheet.setFrozenRows(1);
   }
   return sheet;
@@ -48,6 +71,6 @@ function clean(value, length) {
   return /^[=+\-@']/.test(text) ? "'" + text : text;
 }
 
-function answer(ok) {
-  return ContentService.createTextOutput(JSON.stringify({ ok: ok })).setMimeType(ContentService.MimeType.JSON);
+function answer(ok, extra) {
+  return ContentService.createTextOutput(JSON.stringify(Object.assign({ ok: ok }, extra))).setMimeType(ContentService.MimeType.JSON);
 }
