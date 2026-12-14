@@ -107,7 +107,7 @@ h1 { margin: .1em 0 .18em; font-size: clamp(4rem, 14.2vw, 15rem); line-height: .
 .map::after { content: ''; position: absolute; inset: 0 0 auto; height: clamp(9rem, 24vw, 17rem); background: linear-gradient(#17404ff2, #17404fb3 45%, #17404f00); pointer-events: none; }
 .map-stop { position: absolute; z-index: 1; top: clamp(1.2rem, 4vw, 2.5rem); left: 0; right: 0; padding: 0 1rem; color: var(--ivory); font: 400 clamp(2.8rem, 9vw, 7.5rem)/1 var(--display); text-align: center; text-shadow: 0 3px 22px #2a040bcc, 0 1px 3px #2a040b99; pointer-events: none; animation: stop-in .55s cubic-bezier(.2, 1.2, .4, 1); }
 @keyframes stop-in { from { opacity: 0; transform: translateY(.35em) scale(.94); } }
-.map-again { position: absolute; left: 50%; bottom: 4.5rem; translate: -50% 0; background: var(--ivory); color: var(--drape); box-shadow: 0 6px 20px #2a040b59; }
+.map-again { position: absolute; left: 50%; bottom: 6.25rem; translate: -50% 0; background: var(--ivory); color: var(--drape); box-shadow: 0 6px 20px #2a040b59; }
 .map-failed { position: absolute; inset: 0; display: grid; place-items: center; padding: 2rem; background: var(--sea); color: #fff; text-align: center; }
 .map-pin { pointer-events: none; }
 .map-pin span { display: block; width: 92px; height: 92px; border: 5px solid var(--crimson); border-radius: 50% 50% 50% 0; background: var(--crimson); box-shadow: 0 10px 22px #2a040b80; transform: rotate(-45deg); margin-bottom: 19px; animation: pin-drop .8s cubic-bezier(.3, 1.5, .5, 1); }

@@ -10,7 +10,7 @@ maplibregl.setWorkerUrl(workerUrl);
 const PHILIPPINES = [[116.6, 4.8], [126.8, 19.4]];
 const PLACE = [venue.longitude, venue.latitude];
 // Without the exact spot, stop while the whole barangay is still in view.
-const CLOSE = venue.exactPin ? 16.6 : 14.6;
+const CLOSE = venue.exactPin ? 17 : 14.6;
 
 const stopAt = zoom => (zoom < 6.4 ? 'Philippines' : zoom < 10.8 ? 'Cebu' : zoom < 13.6 ? 'Dumanjug' : 'Calaboon');
 
@@ -25,6 +25,31 @@ function dress(map) {
   paint('building-3d', 'fill-extrusion-color', '#e8cfae');
   for (const road of ['road_trunk_primary', 'road_secondary_tertiary', 'bridge_trunk_primary', 'bridge_secondary_tertiary']) paint(road, 'line-color', '#f2bd62');
   if (map.getLayer('natural_earth')) map.setLayoutProperty('natural_earth', 'visibility', 'none');
+}
+
+// Lay satellite photos over the drawn map. Names and roads stay on top, and the
+// drawn map underneath still shows if the photos can't load.
+function addSatellite(map) {
+  const layers = map.getStyle().layers;
+  map.addSource('satellite', {
+    type: 'raster',
+    tiles: ['https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+    tileSize: 256,
+    maxzoom: 18, // there are no closer photos of Dumanjug
+    attribution: 'Photos: Esri, Vantor, Earthstar Geographics, and the GIS User Community'
+  });
+  const firstOnTop = layers.find(layer => /^(tunnel|road|bridge)_/.test(layer.id) || layer.type === 'symbol');
+  map.addLayer({ id: 'satellite', type: 'raster', source: 'satellite' }, firstOnTop?.id);
+
+  for (const { id, type } of layers) {
+    if (/_casing$|hatching$|^building|^road_area|^landuse_|^aeroway/.test(id)) map.setLayoutProperty(id, 'visibility', 'none');
+    else if (type === 'line' && /^(tunnel|road|bridge)_/.test(id)) map.setPaintProperty(id, 'line-opacity', 0.45);
+    else if (type === 'symbol' && /^(label|water|highway-name|poi|airport)/.test(id)) {
+      map.setPaintProperty(id, 'text-color', '#fffaf0');
+      map.setPaintProperty(id, 'text-halo-color', '#14252bdd');
+      map.setPaintProperty(id, 'text-halo-width', 1.6);
+    }
+  }
 }
 
 export default function FlightMap() {
@@ -67,7 +92,7 @@ export default function FlightMap() {
       pin.remove();
       map.stop();
       setState('flying');
-      const arrival = { center: PLACE, zoom: CLOSE, pitch: venue.exactPin ? 55 : 40, bearing: venue.exactPin ? -18 : 0 };
+      const arrival = { center: PLACE, zoom: CLOSE, pitch: venue.exactPin ? 45 : 40, bearing: venue.exactPin ? -18 : 0 };
       if (still) {
         map.jumpTo(arrival);
         land();
@@ -80,7 +105,10 @@ export default function FlightMap() {
     flight.current = fly;
 
     const startIfReady = () => ready && visible && !started && fly();
-    map.on('style.load', () => dress(map));
+    map.on('style.load', () => {
+      dress(map);
+      addSatellite(map);
+    });
     map.once('load', () => {
       ready = true;
       setTimeout(startIfReady, 600);
