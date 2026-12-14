@@ -1,0 +1,24 @@
+// Everything you need to fill in is here. Leave a value as '' if you don't have it yet.
+export const config = {
+  startTime: '2:00 PM', // if this changes, change PARTY_START below too
+  age: '60',
+
+  // Optional. If these are blank, guests are told to reply on the Facebook post
+  // or message whoever shared the page with them.
+  contactName: '', // the name guests know your mom by
+  messengerLink: '', // e.g. 'https://m.me/her.username'
+
+  videoDeadline: 'Sunday, December\u00a020',
+
+  // From your Cloudinary account (see README.md). Both are safe to be public.
+  cloudinaryCloudName: '',
+  cloudinaryUploadPreset: '',
+
+  // Footer credit
+  builderName: 'Ritchie Jay Donasco Erag',
+  builderLink: 'https://github.com/chieeng'
+};
+
+export const PARTY_START = '2026-12-25T14:00:00+08:00';
+export const PARTY_DAY_END = '2026-12-26T00:00:00+08:00';
+export const MAX_VIDEO_MB = 100; // limit on Cloudinary's free plan
