@@ -9,10 +9,10 @@ maplibregl.setWorkerUrl(workerUrl);
 
 const PHILIPPINES = [[116.6, 4.8], [126.8, 19.4]];
 const PLACE = [venue.longitude, venue.latitude];
-// Without the exact address, stop while the whole town is still in view.
-const CLOSE = venue.address ? 16.6 : 13.2;
+// Without the exact spot, stop while the whole barangay is still in view.
+const CLOSE = venue.exactPin ? 16.6 : 14.6;
 
-const stopAt = zoom => (zoom < 6.4 ? 'Philippines' : zoom < 10.8 ? 'Cebu' : 'Dumanjug');
+const stopAt = zoom => (zoom < 6.4 ? 'Philippines' : zoom < 10.8 ? 'Cebu' : zoom < 13.6 ? 'Dumanjug' : 'Calaboon');
 
 // Repaint the map in the colors of the page.
 function dress(map) {
@@ -67,7 +67,7 @@ export default function FlightMap() {
       pin.remove();
       map.stop();
       setState('flying');
-      const arrival = { center: PLACE, zoom: CLOSE, pitch: venue.address ? 55 : 30, bearing: venue.address ? -18 : 0 };
+      const arrival = { center: PLACE, zoom: CLOSE, pitch: venue.exactPin ? 55 : 40, bearing: venue.exactPin ? -18 : 0 };
       if (still) {
         map.jumpTo(arrival);
         land();

@@ -24,10 +24,11 @@ export const config = {
 };
 
 export const venue = {
-  address: '', // the full address, shown on the page. While blank, only the town is shown.
+  address: 'Purok Sto. Niño, Calaboon, Dumanjug, Cebu', // the full address, shown on the page. While blank, only the town is shown.
   landmark: '', // e.g. 'Beside the chapel, red gate'
-  latitude: 10.0584,
-  longitude: 123.43518,
+  latitude: 10.0563276,
+  longitude: 123.421241,
+  exactPin: false, // the point above is the middle of Calaboon. Set to true once it is the house itself.
   googleMapsLink: '' // optional. While blank, directions go to the point above.
 };
 

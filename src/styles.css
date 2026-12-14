@@ -110,11 +110,11 @@ h1 { margin: .1em 0 .18em; font-size: clamp(4rem, 14.2vw, 15rem); line-height: .
 .map-again { position: absolute; left: 50%; bottom: 4.5rem; translate: -50% 0; background: var(--ivory); color: var(--drape); box-shadow: 0 6px 20px #2a040b59; }
 .map-failed { position: absolute; inset: 0; display: grid; place-items: center; padding: 2rem; background: var(--sea); color: #fff; text-align: center; }
 .map-pin { pointer-events: none; }
-.map-pin span { display: block; width: 92px; height: 92px; border: 5px solid var(--crimson); border-radius: 50% 50% 50% 0; background: var(--crimson); box-shadow: 0 10px 22px #2a040b80; transform: rotate(-45deg); margin-bottom: 19px; animation: pin-drop .8s cubic-bezier(.3, 1.5, .5, 1); transform-origin: 0 100%; }
+.map-pin span { display: block; width: 92px; height: 92px; border: 5px solid var(--crimson); border-radius: 50% 50% 50% 0; background: var(--crimson); box-shadow: 0 10px 22px #2a040b80; transform: rotate(-45deg); margin-bottom: 19px; animation: pin-drop .8s cubic-bezier(.3, 1.5, .5, 1); }
 .map-pin img { width: 100%; height: 100%; border: 3px solid var(--ivory); border-radius: 50%; transform: rotate(45deg); }
 @keyframes pin-drop { from { opacity: 0; translate: 0 -180px; } }
 .location-text { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem 3rem; padding: clamp(2rem, 5vw, 4rem) var(--gutter) clamp(3.5rem, 8vw, 6rem); }
-address { max-width: 24ch; font: 400 clamp(1.6rem, 3.2vw, 2.6rem)/1.15 var(--display); text-wrap: balance; }
+address { max-width: 26ch; font-style: normal; font: 400 clamp(1.6rem, 3.2vw, 2.6rem)/1.15 var(--display); text-wrap: balance; }
 .location-text p { margin-top: .6rem; color: var(--ink); font-size: 1.125rem; }
 
 /* 4. Photos */

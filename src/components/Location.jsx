@@ -18,7 +18,7 @@ export default function Location() {
         <div>
           <address>{venue.address || 'Dumanjug, Cebu'}</address>
           {venue.landmark && <p>{venue.landmark}</p>}
-          {!venue.address && <p>Message us and we'll send you the exact address.</p>}
+          {!venue.exactPin && <p>The pin marks Barangay Calaboon. When you get there, ask for Purok Sto. Niño.</p>}
         </div>
         <a className="button button-red" href={directions} target="_blank" rel="noopener noreferrer">Get directions in Google Maps</a>
       </div>
