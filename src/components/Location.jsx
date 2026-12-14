@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react';
+import Words from './Words.jsx';
 import Near from './Near.jsx';
 import { venue } from '../config.js';
 
@@ -10,7 +11,7 @@ const directions = venue.googleMapsLink || `https://www.google.com/maps/dir/?api
 export default function Location() {
   return (
     <section className="location" id="location">
-      <h2>Here's where to find us</h2>
+      <h2><Words>Here's where to find us</Words></h2>
       <Near className="location-map">
         <Suspense fallback={null}><FlightMap /></Suspense>
       </Near>

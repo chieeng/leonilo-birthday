@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import TearTicket from './react-bits/TearTicket.jsx';
+import Words from './Words.jsx';
 import GuestCount from './GuestCount.jsx';
 import { config } from '../config.js';
 import { copyText } from '../lib/copy.js';
@@ -127,7 +128,7 @@ export default function Ticket() {
       </div>
 
       <form className="coming-form" ref={form} onSubmit={reply}>
-        <h2>Here's your ticket</h2>
+        <h2><Words>Here's your ticket</Words></h2>
         <p>Put your name on it, then tear it to say you're coming.</p>
         <div className="fields">
           <div>

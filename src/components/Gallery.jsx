@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import CircularGallery from './react-bits/CircularGallery.jsx';
+import Words from './Words.jsx';
 import Near from './Near.jsx';
 
 const files = import.meta.glob('../photos/gallery/*.webp', { eager: true, import: 'default' });
@@ -26,7 +27,7 @@ export default function Gallery() {
   const [touched, setTouched] = useState(false);
   return (
     <section className="gallery">
-      <h2>A few of our favorite photos</h2>
+      <h2><Words>A few of our favorite photos</Words></h2>
       <p>Swipe sideways to look around. Tap a photo to see it up close.</p>
       <Near className="gallery-stage">
         <div className="gallery-fill" onPointerDown={() => setTouched(true)}>

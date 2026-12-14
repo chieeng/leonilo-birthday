@@ -23,9 +23,9 @@ h3 { font-size: 1.5rem; }
 .button {
   display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: .7rem 1.5rem;
   border: 2px solid transparent; border-radius: 999px; font: 650 1.0625rem/1.2 var(--body); text-align: center;
-  text-decoration: none; cursor: pointer; transition: background-color .18s, color .18s, transform .18s;
+  text-decoration: none; cursor: pointer; transition: background-color .18s, color .18s, scale .18s;
 }
-.button:active { transform: scale(.97); }
+.button:active { scale: .97; }
 .button-light { background: var(--ivory); color: var(--drape); }
 .button-light:hover { background: #fff; }
 .button-outline { border-color: #ffffffb0; color: var(--ivory); background: #2a040b59; }
@@ -37,12 +37,17 @@ input:not([type='file']), select { width: 100%; min-height: 3.1rem; margin-top: 
 ::placeholder { color: #5d6f76; opacity: 1; }
 .small { font-size: .9375rem; }
 
+/* Words that rise from behind a line. The padding keeps letters like g and y whole. */
+.rise { display: inline-block; overflow: hidden; margin: -.12em -.05em -.2em; padding: .12em .05em .2em; vertical-align: top; }
+.rise > span { display: inline-block; transform-origin: 0 100%; }
+
 /* Curtain */
 .curtain { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .curtain-plain i { position: absolute; top: 0; bottom: 0; left: 0; width: 13%; background: repeating-linear-gradient(90deg, #4e0714 0, #b51a35 12px, #4e0714 24px); }
 .curtain-plain i + i { left: auto; right: 0; }
 
 /* 1. Opening */
+.opening > .hero { position: sticky; top: 0; }
 .hero { position: relative; display: flex; align-items: flex-end; min-height: 100vh; min-height: 100svh; overflow: hidden; background: #aebdb9; color: var(--ivory); }
 .hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 55% 13%; transform: translateY(5%); }
 .hero::after { content: ''; position: absolute; inset: 36% 0 0; background: linear-gradient(transparent, #2a040bcc 60%, #2a040b); pointer-events: none; }
@@ -61,7 +66,7 @@ h1 { margin: .1em 0 .18em; font-size: clamp(4rem, 14.2vw, 15rem); line-height: .
 .countdown-done { margin-left: auto; font: 400 2rem/1.1 var(--display); }
 
 /* 2. The number, filled with photos */
-.sixty { padding: clamp(3rem, 8vw, 7rem) var(--gutter) clamp(4rem, 9vw, 8rem); background: #fff; text-align: center; overflow: hidden; }
+.sixty { position: relative; z-index: 1; padding: clamp(3rem, 8vw, 7rem) var(--gutter) clamp(4rem, 9vw, 8rem); background: #fff; text-align: center; overflow: hidden; }
 .sixty-number { max-width: 50rem; min-height: min(70vw, 39rem); margin: 0 auto; font-family: var(--display); }
 .sixty h2 { margin: 1.5rem auto 0; color: var(--drape); }
 
@@ -104,6 +109,8 @@ h1 { margin: .1em 0 .18em; font-size: clamp(4rem, 14.2vw, 15rem); line-height: .
 .location-map { height: min(78vh, 48rem); margin-top: clamp(2rem, 4vw, 3.5rem); background: #2b6479; }
 .map { position: relative; height: 100%; overflow: hidden; }
 .map .map-canvas { position: absolute; inset: 0; font: 500 .875rem/1.4 var(--body); }
+/* Touches pass through to the page until the flight has landed. */
+.map:not([data-state='landed']) .map-canvas { pointer-events: none; }
 .map::after { content: ''; position: absolute; inset: 0 0 auto; height: clamp(9rem, 24vw, 17rem); background: linear-gradient(#17404ff2, #17404fb3 45%, #17404f00); pointer-events: none; }
 .map-stop { position: absolute; z-index: 1; top: clamp(1.2rem, 4vw, 2.5rem); left: 0; right: 0; padding: 0 1rem; color: var(--ivory); font: 400 clamp(2.8rem, 9vw, 7.5rem)/1 var(--display); text-align: center; text-shadow: 0 3px 22px #2a040bcc, 0 1px 3px #2a040b99; pointer-events: none; animation: stop-in .55s cubic-bezier(.2, 1.2, .4, 1); }
 @keyframes stop-in { from { opacity: 0; transform: translateY(.35em) scale(.94); } }

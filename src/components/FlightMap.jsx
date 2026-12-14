@@ -77,6 +77,7 @@ export default function FlightMap() {
     let ready = false;
     let visible = false;
     let started = false;
+    let flying = false;
 
     const face = document.createElement('div');
     face.className = 'map-pin';
@@ -84,15 +85,19 @@ export default function FlightMap() {
     const pin = new maplibregl.Marker({ element: face, anchor: 'bottom' }).setLngLat(PLACE);
 
     const land = () => {
+      flying = false;
+      map.keyboard.enable();
       pin.addTo(map);
       setState('landed');
     };
+    const arrival = { center: PLACE, zoom: CLOSE, pitch: venue.exactPin ? 45 : 40, bearing: venue.exactPin ? -18 : 0 };
     const fly = () => {
       started = true;
+      flying = false;
       pin.remove();
       map.stop();
+      map.keyboard.disable();
       setState('flying');
-      const arrival = { center: PLACE, zoom: CLOSE, pitch: venue.exactPin ? 45 : 40, bearing: venue.exactPin ? -18 : 0 };
       if (still) {
         map.jumpTo(arrival);
         land();
@@ -100,7 +105,16 @@ export default function FlightMap() {
       }
       map.fitBounds(PHILIPPINES, { animate: false, pitch: 0, bearing: 0 });
       setStop('Philippines');
-      map.flyTo({ ...arrival, duration: 9000, curve: 1.5, essential: true }, { flight: true });
+      flying = true;
+      map.flyTo({ ...arrival, duration: 9000, curve: 1.5, essential: true });
+    };
+
+    // Touches pass through the map during the flight (see styles.css). If anything else
+    // interrupts it, carry on from where it stopped.
+    const finish = () => {
+      if (!flying || map.isMoving()) return;
+      if (map.getZoom() > CLOSE - 0.1) land();
+      else map.flyTo({ ...arrival, duration: 4000, curve: 1.5, essential: true });
     };
     flight.current = fly;
 
@@ -114,7 +128,7 @@ export default function FlightMap() {
       setTimeout(startIfReady, 600);
     });
     map.on('move', () => setStop(stopAt(map.getZoom())));
-    map.on('moveend', event => event.flight && map.getZoom() > CLOSE - 0.5 && land());
+    map.on('moveend', () => setTimeout(finish));
     map.on('error', () => !map.isStyleLoaded() && !ready && setState('failed'));
 
     const watcher = new IntersectionObserver(([entry]) => {
@@ -123,6 +137,7 @@ export default function FlightMap() {
     }, { threshold: 0.45 });
     watcher.observe(box.current);
     return () => {
+      flying = false;
       watcher.disconnect();
       map.remove();
     };
