@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import TearTicket from './react-bits/TearTicket.jsx';
 import { config } from '../config.js';
 import { copyText } from '../lib/copy.js';
+import { repliesAreSaved, saveReply } from '../lib/rsvp.js';
 import { throwPetals } from '../lib/confetti.js';
 
 const pasteWhere = config.contactName
@@ -15,9 +16,11 @@ export default function Ticket() {
   const [people, setPeople] = useState('1');
   const [torn, setTorn] = useState(false);
   const [copied, setCopied] = useState(null);
+  const [saving, setSaving] = useState('no'); // no, now, done, failed
   const [tall, setTall] = useState(narrow.matches);
   const ticket = useRef(null);
   const nameField = useRef(null);
+  const form = useRef(null);
 
   useEffect(() => {
     const change = () => setTall(narrow.matches);
@@ -29,17 +32,55 @@ export default function Ticket() {
     people === '1' ? 'Just me.' : `There will be ${people} of us.`
   }`;
 
+  const saves = repliesAreSaved();
+
+  const edit = change => {
+    change();
+    setCopied(null);
+    if (saving !== 'now') setSaving('no');
+  };
+
   const tear = () => {
     setTorn(true);
     throwPetals(ticket.current);
+  };
+
+  const save = async () => {
+    setSaving('now');
+    setCopied(null);
+    try {
+      await saveReply({ name: name.trim(), people });
+      setSaving('done');
+    } catch {
+      setSaving('failed');
+    }
+  };
+
+  const copy = () => {
+    if (config.messengerLink) window.open(config.messengerLink, '_blank', 'noopener');
+    copyText(message).then(setCopied);
+  };
+
+  // Tearing the ticket is the reply. If the name is missing, ask for it first.
+  const tornByHand = () => {
+    tear();
     if (!name.trim()) nameField.current?.focus({ preventScroll: true });
+    else if (saves && form.current?.checkValidity()) save();
   };
 
   const reply = event => {
     event.preventDefault();
-    if (config.messengerLink) window.open(config.messengerLink, '_blank', 'noopener');
-    copyText(message).then(setCopied);
+    if (saving === 'now') return;
     if (!torn) tear();
+    if (saves) save();
+    else copy();
+  };
+
+  const buttonText = () => {
+    if (!saves) return torn ? 'Copy my reply' : "I'm coming";
+    if (saving === 'now') return 'Saving...';
+    if (saving === 'failed') return 'Try again';
+    return torn ? 'Save my reply' : "I'm coming";
   };
 
   return (
@@ -64,7 +105,7 @@ export default function Ticket() {
           stretch={14}
           resistance={0.15}
           torn={torn}
-          onTear={tear}
+          onTear={tornByHand}
           ariaLabel="Tear the ticket to say you're coming"
           stub={<div className="stub"><strong>I'm coming!</strong><span>{tall ? 'Pull down to tear' : 'Pull to tear'}</span></div>}
         >
@@ -80,22 +121,35 @@ export default function Ticket() {
         </TearTicket>
       </div>
 
-      <form className="coming-form" onSubmit={reply}>
+      <form className="coming-form" ref={form} onSubmit={reply}>
         <h2>Here's your ticket</h2>
         <p>Put your name on it, then tear it to say you're coming.</p>
         <div className="fields">
           <div>
             <label htmlFor="guest-name">Your name</label>
-            <input id="guest-name" ref={nameField} value={name} onChange={e => { setName(e.target.value); setCopied(null); }} autoComplete="name" maxLength={40} required pattern=".*\S.*" />
+            <input id="guest-name" ref={nameField} value={name} onChange={e => edit(() => setName(e.target.value))} disabled={saving === 'now'} autoComplete="name" maxLength={40} required pattern=".*\S.*" />
           </div>
           <div>
             <label htmlFor="guest-count">How many?</label>
-            <input id="guest-count" type="number" inputMode="numeric" min="1" max="30" value={people} onChange={e => { setPeople(e.target.value); setCopied(null); }} required />
+            <input id="guest-count" type="number" inputMode="numeric" min="1" max="30" value={people} onChange={e => edit(() => setPeople(e.target.value))} disabled={saving === 'now'} required />
           </div>
         </div>
-        <button className="button" type="submit">{torn ? 'Copy my reply' : "I'm coming"}</button>
+        {saving !== 'done' && <button className="button" type="submit" aria-disabled={saving === 'now'}>{buttonText()}</button>}
         <div className="note" aria-live="polite">
-          {copied === null && torn && <p>Last step: copy your reply, so we know to expect you.</p>}
+          {saves && saving === 'no' && torn && <p>{name.trim() ? 'Save your reply, so we know to expect you.' : 'Add your name, so we know who to expect.'}</p>}
+          {saving === 'done' && (
+            <div className="saved">
+              <strong>You're on the list, {name.trim()}!</strong>
+              <p>See you on December 25. If the number of people changes, edit it above and save again.</p>
+            </div>
+          )}
+          {saving === 'failed' && (
+            <p>
+              Your reply wasn't saved. Check your connection and try again, or{' '}
+              <button className="text-button" type="button" onClick={copy}>copy your reply</button> and send it to us.
+            </p>
+          )}
+          {!saves && copied === null && torn && <p>Last step: copy your reply, so we know to expect you.</p>}
           {copied === true && <p>Your reply is copied. Paste it {pasteWhere}.</p>}
           {copied === false && <p>Copy this and paste it {pasteWhere}: “{message}”</p>}
         </div>

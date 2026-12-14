@@ -14,6 +14,16 @@ npm run dev
 
 Everything is in `src/config.js`: start time, age, video deadline, footer credit, and an optional contact name and Messenger link.
 
+## Save replies to a Google Sheet
+
+1. Open [sheets.new](https://sheets.new) and name the sheet, for example "Birthday guests".
+2. Choose **Extensions > Apps Script**. Delete what's there, paste in everything from `google-sheet/Code.gs`, and save.
+3. Choose **Deploy > New deployment**, then pick **Web app** as the type.
+4. Set **Execute as** to **Me** and **Who has access** to **Anyone**, then deploy. Google will ask you to allow the script to use your sheets.
+5. Copy the **Web app URL**, which ends in `/exec`, into `guestListUrl` in `src/config.js`.
+
+Replies appear in a tab called "Guests". The website can add replies but can't read the list. Keep the sheet itself private, or share it only with family.
+
 ## Turn on video uploads
 
 1. Create a free account at cloudinary.com.

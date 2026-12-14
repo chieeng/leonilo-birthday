@@ -1,0 +1,40 @@
+import { config } from '../config.js';
+
+export const repliesAreSaved = () => Boolean(config.guestListUrl);
+
+// Each name keeps its own ID on this phone. Replying again with the same name updates
+// that reply, while relatives who share a phone each get their own row.
+const replyIds = {};
+try {
+  Object.assign(replyIds, JSON.parse(localStorage.getItem('reply-ids')));
+} catch {
+  // Storage can be blocked, such as in private browsing. IDs then last until the page closes.
+}
+
+function getReplyId(name) {
+  const key = `name:${name.toLowerCase()}`;
+  replyIds[key] ||= `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+  try {
+    localStorage.setItem('reply-ids', JSON.stringify(replyIds));
+  } catch {
+    // See above.
+  }
+  return replyIds[key];
+}
+
+/** Adds the guest to the Google Sheet. Throws if the reply was not saved. */
+export async function saveReply({ name, people }) {
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), 20000);
+  try {
+    const response = await fetch(config.guestListUrl, {
+      method: 'POST',
+      body: new URLSearchParams({ id: getReplyId(name), name, people }),
+      signal: stop.signal
+    });
+    const result = await response.json();
+    if (!result.ok) throw new Error('not saved');
+  } finally {
+    clearTimeout(timer);
+  }
+}

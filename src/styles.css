@@ -88,6 +88,10 @@ h1 { margin: .1em 0 .18em; font-size: clamp(4rem, 14.2vw, 15rem); line-height: .
 .coming-form .button:hover { background: #fff; }
 .note { font-weight: 600; }
 .note p { margin-top: 1rem; }
+.note .text-button { display: inline; min-height: 0; font: inherit; }
+.saved { margin-top: 1.5rem; }
+.saved strong { font: 400 clamp(1.6rem, 2.6vw, 2.2rem)/1.1 var(--display); color: var(--gold); overflow-wrap: anywhere; }
+.saved p { margin-top: .5rem; font-weight: 500; }
 
 /* 4. Photos */
 .gallery { padding-top: clamp(4rem, 9vw, 8rem); background: var(--sea); color: #fff; text-align: center; }

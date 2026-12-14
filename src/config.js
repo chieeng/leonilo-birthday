@@ -10,6 +10,10 @@ export const config = {
 
   videoDeadline: 'Sunday, December\u00a020',
 
+  // The web app address from your Google Sheet (see README.md). Ends in /exec.
+  // While this is blank, guests copy their reply instead.
+  guestListUrl: 'https://script.google.com/macros/s/AKfycbzUV9qfGlKpVcmhAgLRkHE-q9jTwk-y8-IL4ttwrpIL7xxrGIP2DHmHYcUeJqZyiefP/exec',
+
   // From your Cloudinary account (see README.md). Both are safe to be public.
   cloudinaryCloudName: '',
   cloudinaryUploadPreset: '',
