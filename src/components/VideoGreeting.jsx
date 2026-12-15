@@ -91,8 +91,8 @@ export default function VideoGreeting() {
         <LightRays raysColor="#ffd9a0" raysOrigin="top-center" lightSpread={0.55} rayLength={2.2} raysSpeed={0.6} intensity={0.9} glow={0.5} clickPulse={false} maxDevicePixelRatio={1} />
       </Near>
       <div className="video-head">
-        <h2><span><Words>Can't come?</Words></span> <span><Words>Be on the big screen</Words></span></h2>
-        <p>Record a short greeting for him. We'll join them all into one video and play it at the party.</p>
+        <h2><span><Words>Send him a greeting</Words></span> <span><Words>for the big screen</Words></span></h2>
+        <p>Coming or not, record a short birthday message for him. We'll join them all into one video and play it at the party.</p>
       </div>
 
       {videosClosed() && status !== 'sent' ? (
