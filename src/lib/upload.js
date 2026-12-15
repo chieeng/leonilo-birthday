@@ -12,11 +12,12 @@ const escapeContext = text => text.replace(/([=|\\])/g, '\\$1');
 export function uploadVideo({ file, name, relationship, onProgress }) {
   const form = new FormData();
   form.append('upload_preset', config.cloudinaryUploadPreset);
-  // The guest's name goes in the file name, so the videos are easy to sort when editing.
-  form.append('public_id', `${slug(name)}-${Date.now()}`);
   form.append('tags', 'birthday-greeting');
   form.append('context', `name=${escapeContext(name)}|relationship=${escapeContext(relationship)}`);
-  form.append('file', file);
+  // The guest's name becomes the video's name in Cloudinary, so the videos are easy to sort
+  // when editing. The preset picks the file's real ID, so nobody can replace another video.
+  const type = (file.name.match(/\.[a-z0-9]{2,5}$/i) || ['.mp4'])[0];
+  form.append('file', file, `${slug(name)}${type}`);
 
   const request = new XMLHttpRequest();
   const done = new Promise((resolve, reject) => {

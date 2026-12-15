@@ -15,8 +15,8 @@ export const config = {
   guestListUrl: 'https://script.google.com/macros/s/AKfycbzUV9qfGlKpVcmhAgLRkHE-q9jTwk-y8-IL4ttwrpIL7xxrGIP2DHmHYcUeJqZyiefP/exec',
 
   // From your Cloudinary account (see README.md). Both are safe to be public.
-  cloudinaryCloudName: '',
-  cloudinaryUploadPreset: '',
+  cloudinaryCloudName: 'vff1q9ut',
+  cloudinaryUploadPreset: 'birthday-greetings',
 
   // Footer credit
   builderName: 'Ritchie Jay Donasco Erag',
