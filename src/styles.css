@@ -41,12 +41,8 @@ input:not([type='file']), select { width: 100%; min-height: 3.1rem; margin-top: 
 .rise { display: inline-block; overflow: hidden; margin: -.12em -.05em -.2em; padding: .12em .05em .2em; vertical-align: top; }
 .rise > span { display: inline-block; transform-origin: 0 100%; }
 
-/* Each section is a card that slides over the one before it. */
-.sixty, .coming, .location, .gallery, .video, .finale { position: relative; z-index: 1; border-radius: clamp(22px, 3vw, 40px) clamp(22px, 3vw, 40px) 0 0; box-shadow: 0 -14px 40px #12010466; }
-.location, .gallery { overflow: hidden; }
-/* Dims a card like stage lights going down, as the next card covers it. */
-.veil { position: absolute; inset: 0; z-index: 5; background: var(--wine); opacity: 0; pointer-events: none; }
-.finale { overflow: clip; }
+/* The first card slides up over the opening photo. Everything after it scrolls normally. */
+.sixty { position: relative; z-index: 1; border-radius: clamp(22px, 3vw, 40px) clamp(22px, 3vw, 40px) 0 0; box-shadow: 0 -14px 40px #12010466; }
 
 /* Curtain */
 .curtain { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
