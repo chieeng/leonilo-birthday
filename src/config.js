@@ -1,6 +1,6 @@
 // Everything you need to fill in is here. Leave a value as '' if you don't have it yet.
 export const config = {
-  startTime: '2:00 PM', // if this changes, change PARTY_START below too
+  startTime: '6:00 PM', // if this changes, change PARTY_START below too
   age: '60',
 
   // Optional. If these are blank, guests are told to reply on the Facebook post
@@ -32,6 +32,6 @@ export const venue = {
   googleMapsLink: '' // optional. While blank, directions go to the point above.
 };
 
-export const PARTY_START = '2026-12-25T14:00:00+08:00';
+export const PARTY_START = '2026-12-25T18:00:00+08:00';
 export const PARTY_DAY_END = '2026-12-26T00:00:00+08:00';
 export const MAX_VIDEO_MB = 100; // limit on Cloudinary's free plan
