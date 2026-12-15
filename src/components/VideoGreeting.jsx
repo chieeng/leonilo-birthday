@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import LightRays from './react-bits/LightRays.jsx';
+import Words from './Words.jsx';
 import Near from './Near.jsx';
 import { config, MAX_VIDEO_MB } from '../config.js';
 import { uploadsReady, uploadVideo } from '../lib/upload.js';
@@ -89,7 +90,7 @@ export default function VideoGreeting() {
         <LightRays raysColor="#ffd9a0" raysOrigin="top-center" lightSpread={0.55} rayLength={2.2} raysSpeed={0.6} intensity={0.9} glow={0.5} clickPulse={false} maxDevicePixelRatio={1} />
       </Near>
       <div className="video-head">
-        <h2><span>Can't come?</span> <span>Be on the big screen</span></h2>
+        <h2><span><Words>Can't come?</Words></span> <span><Words>Be on the big screen</Words></span></h2>
         <p>Record a short greeting for him. We'll join them all into one video and play it at the party.</p>
       </div>
 
