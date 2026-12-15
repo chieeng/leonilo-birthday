@@ -2,25 +2,34 @@ import { config } from '../config.js';
 
 export const repliesAreSaved = () => Boolean(config.guestListUrl);
 
-// Each name keeps its own ID on this phone. Replying again with the same name updates
-// that reply, while relatives who share a phone each get their own row.
-const replyIds = {};
-try {
-  Object.assign(replyIds, JSON.parse(localStorage.getItem('reply-ids')));
-} catch {
-  // Storage can be blocked, such as in private browsing. IDs then last until the page closes.
-}
-
-function getReplyId(name) {
-  const key = `name:${name.toLowerCase()}`;
-  replyIds[key] ||= `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+// Each phone gets one reply. Replying again from the same phone updates that reply
+// instead of adding a new one, and the page remembers what this phone sent.
+const read = key => {
   try {
-    localStorage.setItem('reply-ids', JSON.stringify(replyIds));
+    return JSON.parse(localStorage.getItem(key));
+  } catch {
+    return null; // Storage can be blocked, such as in private browsing.
+  }
+};
+const write = (key, value) => {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
   } catch {
     // See above.
   }
-  return replyIds[key];
+};
+
+let replyId = read('reply-id');
+function getReplyId() {
+  if (!replyId) {
+    replyId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+    write('reply-id', replyId);
+  }
+  return replyId;
 }
+
+/** What this phone already sent, or null: { name, people, place } */
+export const myReply = () => read('my-reply');
 
 const isSummary = value => Number.isFinite(value?.people) && Array.isArray(value?.places);
 
@@ -38,11 +47,12 @@ export async function saveReply({ name, people, place }) {
   try {
     const response = await fetch(config.guestListUrl, {
       method: 'POST',
-      body: new URLSearchParams({ id: getReplyId(name), name, people, place }),
+      body: new URLSearchParams({ id: getReplyId(), name, people, place }),
       signal: stop.signal
     });
     const result = await response.json();
-    if (!result.ok) throw new Error('not saved');
+    if (!result.ok) throw new Error(result.reason || 'not saved');
+    write('my-reply', { name, people, place });
     return isSummary(result) ? result : null;
   } finally {
     clearTimeout(timer);

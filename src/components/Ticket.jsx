@@ -5,7 +5,7 @@ import GuestCount from './GuestCount.jsx';
 import { config } from '../config.js';
 import { copyText } from '../lib/copy.js';
 import { PLACES } from '../lib/places.js';
-import { repliesAreSaved, saveReply } from '../lib/rsvp.js';
+import { myReply, repliesAreSaved, saveReply } from '../lib/rsvp.js';
 import { throwPetals } from '../lib/confetti.js';
 
 const pasteWhere = config.contactName
@@ -14,14 +14,18 @@ const pasteWhere = config.contactName
 
 const narrow = matchMedia('(max-width: 700px)');
 
+const sent = myReply();
+
 export default function Ticket() {
-  const [name, setName] = useState('');
-  const [people, setPeople] = useState('1');
-  const [place, setPlace] = useState('');
+  const [name, setName] = useState(sent?.name || '');
+  const [people, setPeople] = useState(sent ? String(sent.people) : '1');
+  const [place, setPlace] = useState(sent?.place || '');
   const [latest, setLatest] = useState(null);
-  const [torn, setTorn] = useState(false);
+  const [torn, setTorn] = useState(Boolean(sent));
   const [copied, setCopied] = useState(null);
-  const [saving, setSaving] = useState('no'); // no, now, done, failed
+  const [saving, setSaving] = useState(sent ? 'done' : 'no'); // no, now, done, failed, taken
+  const [changed, setChanged] = useState(false);
+  const [replied, setReplied] = useState(Boolean(sent));
   const [tall, setTall] = useState(narrow.matches);
   const ticket = useRef(null);
   const nameField = useRef(null);
@@ -39,8 +43,11 @@ export default function Ticket() {
 
   const saves = repliesAreSaved();
 
+  const ready = /\p{L}.*\p{L}/u.test(name) && (!repliesAreSaved() || Boolean(place)) && Number(people) >= 1 && Number(people) <= 30;
+
   const edit = change => {
     change();
+    setChanged(true);
     setCopied(null);
     if (saving !== 'now') setSaving('no');
   };
@@ -57,8 +64,10 @@ export default function Ticket() {
       const totals = await saveReply({ name: name.trim(), people, place });
       if (totals) setLatest(totals);
       setSaving('done');
-    } catch {
-      setSaving('failed');
+      setChanged(false);
+      setReplied(true);
+    } catch (error) {
+      setSaving(error.message === 'taken' ? 'taken' : 'failed');
     }
   };
 
@@ -67,16 +76,18 @@ export default function Ticket() {
     copyText(message).then(setCopied);
   };
 
-  // Tearing the ticket is the reply. If the name is missing, ask for it first.
+  // Tearing the ticket is the reply, so it only tears once the details are filled in.
   const tornByHand = () => {
     tear();
-    if (!name.trim()) nameField.current?.focus({ preventScroll: true });
-    else if (saves && form.current?.reportValidity()) save();
+    if (saves) save();
+  };
+  const askFirst = () => {
+    if (!ready && !torn) form.current?.reportValidity();
   };
 
   const reply = event => {
     event.preventDefault();
-    if (saving === 'now') return;
+    if (saving === 'now' || (saving === 'done' && !changed)) return;
     if (!torn) tear();
     if (saves) save();
     else copy();
@@ -86,12 +97,13 @@ export default function Ticket() {
     if (!saves) return torn ? 'Copy my reply' : "I'm coming";
     if (saving === 'now') return 'Saving...';
     if (saving === 'failed') return 'Try again';
+    if (replied) return 'Update my reply';
     return torn ? 'Save my reply' : "I'm coming";
   };
 
   return (
     <section className="coming" id="coming">
-      <div className="coming-ticket" ref={ticket}>
+      <div className="coming-ticket" ref={ticket} onPointerDownCapture={askFirst} onKeyDownCapture={askFirst}>
         <TearTicket
           key={tall ? 'tall' : 'wide'}
           orientation={tall ? 'vertical' : 'horizontal'}
@@ -111,6 +123,7 @@ export default function Ticket() {
           stretch={14}
           resistance={0.15}
           torn={torn}
+          disabled={!ready && !torn}
           onTear={tornByHand}
           ariaLabel="Tear the ticket to say you're coming"
           stub={<div className="stub"><strong>I'm coming!</strong><span>{tall ? 'Pull down to tear' : 'Pull to tear'}</span></div>}
@@ -133,7 +146,7 @@ export default function Ticket() {
         <div className="fields">
           <div>
             <label htmlFor="guest-name">Your name</label>
-            <input id="guest-name" ref={nameField} value={name} onChange={e => edit(() => setName(e.target.value))} disabled={saving === 'now'} autoComplete="name" maxLength={40} required pattern=".*\S.*" />
+            <input id="guest-name" ref={nameField} value={name} onChange={e => edit(() => setName(e.target.value))} disabled={saving === 'now'} autoComplete="name" maxLength={40} required pattern=".*\p{L}.*\p{L}.*" title="Type your name" />
           </div>
           <div>
             <label htmlFor="guest-count">How many?</label>
@@ -154,15 +167,16 @@ export default function Ticket() {
             </select>
           </div>
         )}
-        {saving !== 'done' && <button className="button" type="submit" aria-disabled={saving === 'now'}>{buttonText()}</button>}
+        {(saving !== 'done' || changed) && <button className="button" type="submit" aria-disabled={saving === 'now'}>{buttonText()}</button>}
         <div className="note" aria-live="polite">
-          {saves && saving === 'no' && torn && <p>{name.trim() && place ? 'Save your reply, so we know to expect you.' : 'Fill in your details and save, so we know to expect you.'}</p>}
+          {saves && saving === 'no' && torn && <p>{replied ? 'Press Update my reply to save the change.' : name.trim() && place ? 'Save your reply, so we know to expect you.' : 'Fill in your details and save, so we know to expect you.'}</p>}
           {saving === 'done' && (
             <div className="saved">
               <strong>You're on the list, {name.trim()}!</strong>
-              <p>See you on December 25. If the number of people changes, edit it above and save again.</p>
+              <p>See you on December 25. This phone has replied. If the number of people changes, edit it above and update your reply.</p>
             </div>
           )}
+          {saving === 'taken' && <p>Someone named {name.trim()} has already replied. If that was you on another phone, you're already on the list. If not, add your last name.</p>}
           {saving === 'failed' && (
             <p>
               Your reply wasn't saved. Check your connection and try again, or{' '}

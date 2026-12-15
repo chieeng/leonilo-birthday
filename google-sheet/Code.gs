@@ -16,7 +16,7 @@ function doPost(e) {
   const name = clean(input.name, 40);
   const place = clean(input.place, 40);
   const people = Math.floor(Number(input.people));
-  if (!id || !name || !(people >= 1 && people <= 30)) return answer(false);
+  if (!id || !/[a-zA-Z\u00C0-\u024F].*[a-zA-Z\u00C0-\u024F]/.test(name) || !place || !(people >= 1 && people <= 30)) return answer(false);
 
   // One reply at a time, so two guests never write to the same row.
   const lock = LockService.getScriptLock();
@@ -24,10 +24,14 @@ function doPost(e) {
   try {
     const sheet = guestSheet();
     const last = sheet.getLastRow();
-    const ids = last > 1 ? sheet.getRange(2, 4, last - 1, 1).getValues().map(row => row[0]) : [];
+    const rows = last > 1 ? sheet.getRange(2, 1, last - 1, 4).getValues() : [];
+    const ids = rows.map(row => row[3]);
     const found = ids.indexOf(id);
+    // A name already sent from another phone is a repeat, not a new guest.
+    const key = text => String(text).toLowerCase().replace(/[^a-z\u00C0-\u024F]/g, '');
+    if (rows.some((row, i) => i !== found && key(row[0]) === key(name))) return answer(false, { reason: 'taken' });
     if (found < 0 && ids.length >= MAX_ROWS) return answer(false);
-    // A guest who replies again from the same phone, with the same name, updates their own row.
+    // A guest who replies again from the same phone updates their own row.
     const row = found < 0 ? last + 1 : found + 2;
     sheet.getRange(1, 5).setValue('From').setFontWeight('bold');
     sheet.getRange(row, 1, 1, 5).setValues([[name, people, new Date(), id, place]]);
