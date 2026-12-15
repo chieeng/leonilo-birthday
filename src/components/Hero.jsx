@@ -1,6 +1,6 @@
 import Countdown from './Countdown.jsx';
 import Curtain from './Curtain.jsx';
-import { config } from '../config.js';
+import { config, videosClosed } from '../config.js';
 import heroPhoto from '../photos/hero.webp';
 
 const ease = t => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
@@ -44,7 +44,7 @@ export default function Hero() {
           </p>
           <div className="actions">
             <a className="button button-light" href="#coming">I'm coming</a>
-            <a className="button button-outline" href="#video">Send a video greeting</a>
+            {!videosClosed() && <a className="button button-outline" href="#video">Send a video greeting</a>}
           </div>
           <Countdown />
         </div>

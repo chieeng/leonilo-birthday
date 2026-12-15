@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import LightRays from './react-bits/LightRays.jsx';
 import Words from './Words.jsx';
 import Near from './Near.jsx';
-import { config, MAX_VIDEO_MB } from '../config.js';
+import { config, MAX_VIDEO_MB, videosClosed } from '../config.js';
 import { uploadsReady, uploadVideo } from '../lib/upload.js';
 import { throwPetals } from '../lib/confetti.js';
 
@@ -61,6 +61,7 @@ export default function VideoGreeting() {
 
   const send = async event => {
     event.preventDefault();
+    if (videosClosed()) return setError('Sorry, video greetings closed on Sunday, December 20.');
     if (!file) return setError('Choose your video first.');
     if (!uploadsReady()) return setError(`Video sending isn't open yet. ${messengerHelp}`);
     setError('');
@@ -94,6 +95,12 @@ export default function VideoGreeting() {
         <p>Record a short greeting for him. We'll join them all into one video and play it at the party.</p>
       </div>
 
+      {videosClosed() && status !== 'sent' ? (
+        <div className="video-closed card">
+          <h3>Video greetings are closed</h3>
+          <p>Thank you to everyone who sent one. We'll play them for him on December 25.</p>
+        </div>
+      ) : (
       <form className="video-form" onSubmit={send}>
         <div className="screen" ref={screen}>
           {preview ? (
@@ -160,6 +167,7 @@ export default function VideoGreeting() {
           )}
         </div>
       </form>
+      )}
     </section>
   );
 }

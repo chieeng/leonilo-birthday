@@ -209,3 +209,5 @@ progress { width: 100%; height: .8rem; accent-color: var(--crimson); }
   html { scroll-behavior: auto; }
   .word span, .map-stop, .map-pin span { animation: none; }
 }
+.video-closed { max-width: 34rem; margin: 0 auto; text-align: center; }
+.video-closed h3 { font: 400 1.75rem/1.1 var(--display); color: var(--drape); margin: 0 0 .5rem; }

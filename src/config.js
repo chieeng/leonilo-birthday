@@ -32,6 +32,10 @@ export const venue = {
   googleMapsLink: '' // optional. While blank, directions go to the point above.
 };
 
+// Video greetings stop being accepted when Sunday, December 20 ends (Philippine time).
+export const VIDEOS_CLOSE = '2026-12-21T00:00:00+08:00';
+export const videosClosed = () => Date.now() >= Date.parse(VIDEOS_CLOSE);
+
 export const PARTY_START = '2026-12-25T18:00:00+08:00';
 export const PARTY_DAY_END = '2026-12-26T00:00:00+08:00';
 export const MAX_VIDEO_MB = 100; // limit on Cloudinary's free plan
